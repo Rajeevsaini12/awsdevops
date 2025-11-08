@@ -1,0 +1,29 @@
+pipeline {
+  agent any
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+    stage('Build Docker Image') {
+      steps {
+        sh 'docker build -t my-static-site:latest .'
+      }
+    }
+    stage('Run Container') {
+      steps {
+        sh '''
+          docker rm -f my-static || true
+          docker run -d --name my-static -p 8080:80 my-static-site:latest
+        '''
+      }
+    }
+    stage('Verify') {
+      steps {
+        sh 'docker ps'
+        sh 'curl -I http://localhost:8080 || true'
+      }
+    }
+  }
+}
